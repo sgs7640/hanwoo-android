@@ -23,6 +23,7 @@ import android.widget.Toast;
 import android.window.OnBackInvokedDispatcher;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.Locale;
 
 public class MainActivity extends Activity {
@@ -114,9 +115,17 @@ public class MainActivity extends Activity {
                 }
                 // 엑셀·CSV·사진 등 여러 형식을 한 번에 고를 수 있게 MIME 필터 보강
                 String[] mimes = toMimeTypes(params.getAcceptTypes());
-                if (mimes != null && mimes.length > 1 && !intent.hasExtra(Intent.EXTRA_MIME_TYPES)) {
+                if (mimes != null && mimes.length > 1) {
+                    LinkedHashSet<String> merged = new LinkedHashSet<>();
+                    String[] existing = intent.getStringArrayExtra(Intent.EXTRA_MIME_TYPES);
+                    if (existing != null) {
+                        for (String e : existing) {
+                            if (e != null && !e.trim().isEmpty()) merged.add(e.trim());
+                        }
+                    }
+                    for (String m : mimes) merged.add(m);
                     intent.setType("*/*");
-                    intent.putExtra(Intent.EXTRA_MIME_TYPES, mimes);
+                    intent.putExtra(Intent.EXTRA_MIME_TYPES, merged.toArray(new String[0]));
                 }
                 if (params.getMode() == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE) {
                     intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
